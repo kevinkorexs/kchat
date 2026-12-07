@@ -98,9 +98,10 @@
       set('wTime', new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
       const fr = [...links].filter(([, l]) => l.state === 'friends').map(([x]) => x);
       const fon = fr.filter(x => statusOf(x) !== 'off').length;
-      set('fOn', fon + ' friends'); set('fOff', (fr.length - fon) + ' friends');
+      const fs = n => n + (n === 1 ? ' friend' : ' friends');
+      set('fOn', fs(fon)); set('fOff', fs(fr.length - fon));
       set('fReq', [...links.values()].filter(l => l.state === 'pending' && l.to === u).length + ' waiting');
-      set('fAll', fr.length + ' friends');
+      set('fAll', fs(fr.length));
       const unread = chats.filter(c => chatUnread(c)).length;
       set('welMsg', unread ? `You have ${unread} chat${unread === 1 ? '' : 's'} with new messages 💬` : 'No new messages. Say hi to someone 👋');
       const p = Math.min(1, (Date.now() - start) / HOLD);
