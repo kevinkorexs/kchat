@@ -126,6 +126,7 @@ const any = a => a[Math.floor(Math.random() * a.length)];
 function pick(raw, c) {
   const t = raw.replace(/@testbot\b/ig, '').trim().toLowerCase();
   const who = c.lastFrom;
+  if (/say yes or no/.test(t)) return Math.random() < 0.5 ? 'Yes ✅' : 'No ❌';
   if (raw.startsWith('📎')) return any(['Got your file 👍', 'File received! It opened fine on my end ✅', 'Nice, the file came through 📁']);
   if (/^(hi|hey|hello|yo|sup|hii+|heyy+|wsg|wassup)\b/.test(t)) return any([`Hey ${who}! 👋`, 'Yo! What’s up?', `Hii ${who} 😄`, 'Hey hey! KChat is working 🎉']);
   if (/how are (you|u)|hru|wyd/.test(t)) return any(['I’m good, just testing KChat 😎 wbu?', 'Chillin in the database 😅', 'Doing great! Messages are coming through fast ⚡']);
