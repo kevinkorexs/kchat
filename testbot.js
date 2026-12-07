@@ -132,7 +132,7 @@ const oops = m => { try { window.toast && window.toast('Test Bot problem', Strin
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 async function markRead(c) {
-  try { await updateDoc(doc(bfs, 'chats/' + c.id), new FieldPath('readN', BOT), c.n || 0, new FieldPath('deliv', BOT), Date.now()); } catch {}
+  try { await updateDoc(doc(bfs, 'chats/' + c.id), new FieldPath('readN', BOT), c.n || 0, new FieldPath('reads', BOT), Date.now(), new FieldPath('deliv', BOT), Date.now()); } catch {}
 }
 
 async function reply(c, text) {

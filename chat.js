@@ -166,6 +166,20 @@ function renderMsgs(){
   const list=msgList.filter(m=>!(m.hiddenFor||[]).includes(me));
   if(!list.length){box.innerHTML=`<div class="empty" style="margin:auto"><span class="big">${isGroup(c)?'#':'👋'}</span>${isGroup(c)?'This is the start of #'+esc(chanName(c,curCh))+'.':'No messages yet. Say hi!'}</div>`;return}
   const grp=isGroup(c),savedIds=new Set(saved.map(s=>s.mid));
+  // "Seen" under your newest message once the other person (or people) opened it
+  const lastReal=[...list].reverse().find(m=>!m.sys);
+  const lastMine=lastReal&&lastReal.from===me&&!lastReal.deleted&&!lastReal.pending?lastReal:null;
+  let seenTxt='';
+  if(lastMine){
+    const others=(c.members||[]).filter(u=>u!==me);
+    const rd=u=>{if(profiles.get(u)?.privacy?.receipts===false)return 0;return curCh!=='general'?(c.creads?.[curCh]?.[u]||0):(c.reads?.[u]||0)};
+    const seen=others.filter(u=>rd(u)>=lastMine.at);
+    if(seen.length){
+      if(!grp)seenTxt='Seen';
+      else if(seen.length===others.length)seenTxt='Seen by everyone';
+      else{const n=seen.map(u=>nameIn(u,c));seenTxt='Seen by '+n.slice(0,3).join(', ')+(n.length>3?' +'+(n.length-3):'')}
+    }
+  }
   let h=msgList.length>=msgLimit?`<button class="mini loadmore" id="loadMore">Load earlier messages</button>`:'',lastD='',prev=null;
   for(const m of list){
     const k=dayKey(m.at);if(k!==lastD){lastD=k;prev=null;h+=`<div class="day">${esc(k===dayKey(Date.now())?'Today':ago(m.at).replace(/ at .*/,'').replace(/^./,x=>x.toUpperCase()))}</div>`}
@@ -185,7 +199,7 @@ function renderMsgs(){
     const meta=`<span class="meta">${savedIds.has(m.id)?ic('bookmark',1).replace('class="i s"','class="i s" style="width:12px;height:12px"'):''}${m.pinned?ic('pin',1).replace('class="i s"','class="i s" style="width:12px;height:12px"'):''}${m.edited&&!m.deleted?'edited · ':''}${fmtTime(m.at)}${ticksFor(c,m)}</span>`;
     let rx='';if(!m.deleted&&m.reacts&&typeof m.reacts==='object'){for(const [kk,arr] of Object.entries(m.reacts)){if(!Array.isArray(arr)||!arr.length)continue;const e=keyEmo(kk);if(!e)continue;rx+=`<button class="rx${arr.includes(me)?' mine':''}" data-rx="${esc(kk)}" data-mid="${esc(m.id)}" title="${esc(arr.map(u=>nameIn(u,c)).join(', '))}">${e} ${arr.length}</button>`}}
     const hov=m.deleted?'':`<div class="hov">${EMO_QUICK.slice(0,3).map(e=>`<button data-qr="${e}" aria-label="React ${e}">${e}</button>`).join('')}<button data-qa="reply" aria-label="Reply">${ic('reply')}</button><button data-qa="more" aria-label="More actions">${ic('more')}</button></div>`;
-    h+=`<div class="mrow${mine?' me':''}${cont?' cont':''}" data-mid="${esc(m.id)}" data-k="m-${esc(m.id)}">${grp&&!mine?`<span class="avs">${avHTML(m.from,'sm')}</span>`:''}<div style="display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};max-width:100%;min-width:0;flex:1"><div class="b${m.from===BOT?' bot':''}${m.deleted?' del':''}" tabindex="0" aria-label="Message from ${esc(nameIn(m.from,c))}">${hov}${who}${body}${meta}</div>${rx?`<div class="reacts">${rx}</div>`:''}</div></div>`;
+    h+=`<div class="mrow${mine?' me':''}${cont?' cont':''}" data-mid="${esc(m.id)}" data-k="m-${esc(m.id)}">${grp&&!mine?`<span class="avs">${avHTML(m.from,'sm')}</span>`:''}<div style="display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};max-width:100%;min-width:0;flex:1"><div class="b${m.from===BOT?' bot':''}${m.deleted?' del':''}" tabindex="0" aria-label="Message from ${esc(nameIn(m.from,c))}">${hov}${who}${body}${meta}</div>${rx?`<div class="reacts">${rx}</div>`:''}${seenTxt&&m===lastMine?`<div class="seen">${esc(seenTxt)}</div>`:''}</div></div>`;
   }
   const oldH=box.scrollHeight,oldTop=box.scrollTop;
   box.innerHTML=h;

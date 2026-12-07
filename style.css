@@ -444,3 +444,5 @@ audio{width:240px;max-width:100%;height:40px;display:block;margin:2px 0}
 @media(max-width:640px){#login .hbar>small{display:none}}
 @media(prefers-reduced-motion:reduce){#login .hside i{animation:none}}
 #login .hside{border-right:0}@media(max-width:640px){#login .hside{padding:12px 0 12px 10px}}
+
+.seen{font-size:.72rem;color:var(--mute);margin:2px 4px 0;font-weight:600;animation:pop .25s ease-out}
