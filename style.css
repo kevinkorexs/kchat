@@ -363,3 +363,12 @@ audio{width:240px;max-width:100%;height:40px;display:block;margin:2px 0}
 .code404{font-size:3.4rem;font-weight:800;line-height:1;margin:14px 0 6px;background:linear-gradient(90deg,var(--me),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
 .downcard h1{font-size:1.5rem;line-height:1.15;margin:0 0 8px;text-wrap:balance}
 .downcard p{color:var(--mute);margin:0 0 6px}
+
+/* profile friend list */
+.flist{margin-top:8px;padding:11px 14px;background:var(--soft);border-radius:var(--r)}
+.fhead{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:10px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px;max-height:220px;overflow-y:auto}
+.fchip{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:4px;min-height:44px;cursor:pointer;color:inherit;font:inherit;border-radius:10px}
+.fchip:hover,.fchip:focus-visible{background:var(--sheet)}
+.fchip .avw{position:relative;line-height:0}
+.fchip .fn{font-size:.75rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

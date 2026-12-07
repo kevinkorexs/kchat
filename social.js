@@ -50,6 +50,7 @@ function startSocial(){
     links.clear();
     for(const d of s.docs){const x=d.data();if(!Array.isArray(x.members))continue;const o=x.members.find(m=>m!==me);if(o)links.set(o,{id:d.id,...x})}
     refreshAll();
+    syncFriendList();
   },()=>{});
   unNotifs=db.collection('notifs/'+me+'/items').orderBy('at','desc').limit(150).onSnapshot(s=>{
     notifs=s.docs.map(d=>({id:d.id,...d.data()}));
@@ -81,6 +82,19 @@ async function setBlock(u,on){
 /* who may DM / invite me */
 function mayContact(u,key){if(u===BOT)return true;const v=profiles.get(u)?.privacy?.[key]||'everyone';return v==='everyone'||isFriend(u)}
 
+/* ---------- public friend list: each person keeps accounts/{me}.friends up to date so others can see it ---------- */
+let friendSync='';
+function syncFriendList(){
+  if(!me)return;const list=[...links].filter(([,l])=>l.state==='friends').map(([u])=>u).sort();const key=list.join(',');
+  if(key===friendSync)return;friendSync=key;
+  if((profiles.get(me)?.friends||[]).join(',')===key)return;
+  db.doc('accounts/'+me).update({friends:list}).catch(()=>{friendSync=''});
+}
+function friendsHTML(u){
+  const list=(profiles.get(u)?.friends||[]).filter(f=>profiles.has(f)&&!profiles.get(f).banned);
+  if(!list.length)return `<div class="info"><span>Friends</span><b>None yet</b></div>`;
+  return `<div class="flist"><div class="fhead"><span>Friends</span><b>${list.length}</b></div><div class="fgrid">${list.slice(0,60).map(f=>`<button type="button" class="fchip" data-fprof="${esc(f)}" aria-label="View ${esc(disp(f))}’s profile"><span class="avw">${avHTML(f,'sm')}<span class="st ${statusOf(f)}"></span></span><span class="fn">${esc(disp(f))}</span></button>`).join('')}</div></div>`;
+}
 /* ---------- profile cards ---------- */
 let profU=null;
 function mutualGroups(u){return chats.filter(c=>isGroup(c)&&c.members.includes(u)&&c.members.includes(me))}
@@ -107,10 +121,12 @@ function openProfile(u){
   <div class="info"><span>Member since</span><b>${esc(fmtJoin(p.created))}</b></div>
   ${self||u===BOT?'':`<div class="info"><span>Mutual groups</span><b>${mg.length?mg.map(g=>esc(chatName(g))).join(', '):'None'}</b></div>`}
   ${!self&&isFriend(u)?'<div class="info"><span>Friends</span><b>✓ You’re friends</b></div>':''}
+  ${blockedEither(u)?'':friendsHTML(u)}
   <div class="acts" style="margin-top:16px">${a}</div>`;
   openModal('profM');
 }
 $('prof').addEventListener('click',async e=>{
+  const fp=e.target.closest('[data-fprof]');if(fp)return openProfile(fp.dataset.fprof);
   const b=e.target.closest('[data-pa]');if(!b)return;const u=profU,k=b.dataset.pa;
   try{
     if(k==='dm'){closeModal('profM');openDM(u)}

@@ -26,7 +26,7 @@ if (testBot.on !== false) {
 const bapp = initializeApp(firebaseConfig, 'testbot');
 const bauth = getAuth(bapp);
 const bfs = getFirestore(bapp);
-let running = false, offs = [], hb = null, owner = null;
+let running = false, offs = [], hb = null, owner = null, botFriends = '';
 const handled = new Map(); // chat id -> lastAt we already answered
 const busy = new Set();
 
@@ -51,6 +51,8 @@ async function startBot(who) {
 
   // accept friend requests
   offs.push(onSnapshot(query(collection(bfs, 'links'), where('members', 'array-contains', BOT)), s => {
+    const fr = s.docs.map(d => d.data()).filter(l => l.state === 'friends').map(l => l.members.find(m => m !== BOT)).filter(Boolean).sort();
+    if (fr.join(',') !== botFriends) { botFriends = fr.join(','); updateDoc(doc(bfs, 'accounts/' + BOT), { friends: fr }).catch(() => { botFriends = ''; }); }
     for (const d of s.docs) { const l = d.data();
       if (l.state === 'pending' && l.to === BOT && l.from === owner) setTimeout(() => {
         updateDoc(d.ref, { state: 'friends', at: Date.now() }).catch(() => {});

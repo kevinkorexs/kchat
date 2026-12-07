@@ -261,7 +261,7 @@ function start(u){
       display:typeof x.display==='string'?x.display.slice(0,24):'',pfp:x.pfp,created:typeof x.created==='number'?x.created:0,
       bio:typeof x.bio==='string'?x.bio.slice(0,160):'',statusMsg:typeof x.statusMsg==='string'?x.statusMsg.slice(0,60):'',
       lastSeen:typeof x.lastSeen==='number'?x.lastSeen:0,pstat:['auto','idle','dnd','invisible'].includes(x.pstat)?x.pstat:'auto',
-      privacy:x.privacy&&typeof x.privacy==='object'?x.privacy:{},banned:!!x.banned,blocked:Array.isArray(x.blocked)?x.blocked.filter(v=>typeof v==='string'):[],bot:!!x.bot})}
+      privacy:x.privacy&&typeof x.privacy==='object'?x.privacy:{},banned:!!x.banned,blocked:Array.isArray(x.blocked)?x.blocked.filter(v=>typeof v==='string'):[],friends:Array.isArray(x.friends)?x.friends.filter(v=>typeof v==='string'&&UNAME.test(v)):[],bot:!!x.bot})}
     refreshAll();
   },()=>{});
   const t=setTimeout(()=>{if(!chats.length)$('list').innerHTML='<div class="empty">Can’t reach the chat server yet. Check your connection.</div>'},10000);
