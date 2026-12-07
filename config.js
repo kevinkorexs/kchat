@@ -20,3 +20,7 @@ export const siteAdmins = ["kevin"];
 // Fixing something? Set this to true and everyone except site admins sees the
 // "Oops, chats were too heavy" screen. Set it back to false when you're done.
 export const maintenance = false;
+
+// 🧪 Test Bot: a fake member ("testbot") to test KChat before real members join.
+// It runs while a site admin (kevin) has KChat open. Set on: false to turn it off.
+export const testBot = { on: true, pin: "4242" };
