@@ -140,7 +140,7 @@ async function reply(c, text) {
   try {
     await wait(700 + Math.random() * 800);
     await markRead(c);                       // blue ticks
-    await wait(2500 + Math.random() * 1500); // leave time to see "Seen"
+    await wait(600);
     await presence(c.id);                    // "Test Bot is typing…"
     // read the full message (the chat preview is cut at 90 letters)
     try { const q = await getDocs(query(collection(bfs, 'chats/' + c.id + '/msgs'), orderBy('at', 'desc'), limit(1)));

@@ -167,8 +167,7 @@ function renderMsgs(){
   if(!list.length){box.innerHTML=`<div class="empty" style="margin:auto"><span class="big">${isGroup(c)?'#':'👋'}</span>${isGroup(c)?'This is the start of #'+esc(chanName(c,curCh))+'.':'No messages yet. Say hi!'}</div>`;return}
   const grp=isGroup(c),savedIds=new Set(saved.map(s=>s.mid));
   // "Seen" under your newest message once the other person (or people) opened it
-  const lastReal=[...list].reverse().find(m=>!m.sys);
-  const lastMine=lastReal&&lastReal.from===me&&!lastReal.deleted&&!lastReal.pending?lastReal:null;
+  const lastMine=[...list].reverse().find(m=>!m.sys&&!m.deleted&&m.from===me&&!m.pending);
   let seenTxt='';
   if(lastMine){
     const others=(c.members||[]).filter(u=>u!==me);
