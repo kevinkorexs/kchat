@@ -433,3 +433,14 @@ audio{width:240px;max-width:100%;height:40px;display:block;margin:2px 0}
 #login .htile{padding:7px 9px}#login .htt h4{font-size:1.1rem}
 @media(max-width:640px){#login{padding:10px}#login .hpic{width:52px;height:52px}#login .hpic svg{width:34px;height:34px}#login .hhello b{font-size:1rem}}
 #login .tabs button{white-space:nowrap;padding-inline:6px}
+
+/* login: glowing side line + clock */
+#login .hside{padding:14px 12px;display:flex;justify-content:center}
+#login .hside i{display:block;width:3px;border-radius:3px;height:100%;min-height:200px;background:linear-gradient(#22c55e,#2f5bff,#a855f7);box-shadow:0 0 10px #2f5bffcc,0 0 22px #a855f788;animation:hglow 2.4s ease-in-out infinite alternate}
+@keyframes hglow{from{opacity:.55;filter:brightness(.9)}to{opacity:1;filter:brightness(1.35)}}
+#login .hclock{margin-left:auto;text-align:right;line-height:1.15;flex:none}
+#login .hclock b{display:block;font-size:1rem;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+#login .hclock small{color:#8a8fa3;font-size:.72rem;white-space:nowrap}
+@media(max-width:640px){#login .hbar>small{display:none}}
+@media(prefers-reduced-motion:reduce){#login .hside i{animation:none}}
+#login .hside{border-right:0}@media(max-width:640px){#login .hside{padding:12px 0 12px 10px}}

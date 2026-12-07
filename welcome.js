@@ -2,6 +2,12 @@
    made by kevltn · TikTok: kevltn */
 'use strict';
 (function(){
+  // login clock: hour, minute, second + date
+  const clk = () => { const t = document.getElementById('lgTime'), d = document.getElementById('lgDate'); if (!t) return; const n = new Date();
+    t.textContent = n.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    d.textContent = n.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
+  clk(); setInterval(clk, 1000);
+
   const HOLD = 2600; // how long the welcome screen stays (ms)
   const css = `
   #wel{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 30% 20%,#1b2350,#05070f 70%);transition:opacity .45s ease}
