@@ -16,7 +16,7 @@ if (testBot && testBot.on !== false) {
   const mainAuth = () => getAuth(getApp());
   const go = () => onAuthStateChanged(mainAuth(), u => {
     const name = u?.email?.split('@')[0];
-    if (name && siteAdmins.includes(name)) startBot(); else stopBot();
+    if (name && siteAdmins.includes(name)) startBot(name); else stopBot();
   });
   if (window.KC) go(); else window.addEventListener('kc-ready', go, { once: true });
 }
@@ -28,7 +28,7 @@ let running = false, offs = [], hb = null;
 const handled = new Map(); // chat id -> lastAt we already answered
 const busy = new Set();
 
-async function startBot() {
+async function startBot(owner) {
   if (running) return; running = true;
   const email = BOT + '@kchat.app', pw = 'kchat-' + BOT_PIN;
   try { await signInWithEmailAndPassword(bauth, email, pw); }
@@ -42,6 +42,7 @@ async function startBot() {
       bio: 'Just here to chat 😄', statusMsg: 'Vibing' });
   } catch (e) { console.warn('[testbot] account setup failed:', e?.code || e); }
   presence(null);
+  await hello(owner);
   hb = setInterval(() => { presence(null); updateDoc(doc(bfs, 'accounts/' + BOT), { lastSeen: Date.now() }).catch(() => {}); }, 40000);
 
   // accept friend requests
@@ -87,6 +88,28 @@ async function startBot() {
     first = false;
   }, () => {}));
   console.log('[testbot] online 🧪');
+}
+
+// make sure the bot shows up for the admin: a friend request + a DM with a first message
+async function hello(owner) {
+  try {
+    const pid = [BOT, owner].sort().join('__');
+    let hasLink = false;
+    try { hasLink = (await getDoc(doc(bfs, 'links/' + pid))).exists(); } catch { hasLink = false; }
+    if (!hasLink) {
+      await setDoc(doc(bfs, 'links/' + pid), { members: [BOT, owner].sort(), from: BOT, to: owner, state: 'pending', at: Date.now() });
+      addDoc(collection(bfs, 'notifs/' + owner + '/items'), { from: BOT, type: 'friend', text: 'sent you a friend request', at: Date.now(), read: false }).catch(() => {});
+    }
+    const cref = doc(bfs, 'chats/' + pid);
+    let exists = false;
+    try { exists = (await getDoc(cref)).exists(); } catch { exists = false; }
+    if (!exists) {
+      const at = Date.now(), text = 'Heyyy ' + owner + '! 👋 text me whenever';
+      await setDoc(cref, { members: [BOT, owner].sort(), type: 'dm', lastAt: at, last: text, lastFrom: BOT, n: 1, readN: { [BOT]: 1 } });
+      await addDoc(collection(bfs, 'chats/' + pid + '/msgs'), { from: BOT, at, text });
+      handled.set(pid, at);
+    }
+  } catch (e) { console.warn('[testbot] hello failed:', e?.code || e); }
 }
 
 function stopBot() {
