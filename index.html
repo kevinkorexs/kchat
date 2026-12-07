@@ -6,7 +6,7 @@
 <title>KChat Messenger</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -23,21 +23,33 @@
 </section>
 
 <section id="login">
-  <div>
-    <form class="card" id="lf" autocomplete="off">
-      <div class="logo">
-        <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="6" width="38" height="30" rx="12" fill="#2f5bff"/><path d="M12 36l-4 10 14-10z" fill="#2f5bff"/><rect x="18" y="16" width="32" height="26" rx="11" fill="#ff5a4e"/><path d="M40 42l4 8-12-8z" fill="#ff5a4e"/><circle cx="27" cy="29" r="2.6" fill="#fff"/><circle cx="34" cy="29" r="2.6" fill="#fff"/><circle cx="41" cy="29" r="2.6" fill="#fff"/></svg>
-        <div><h1>KChat</h1><p>Chats, groups and channels with your friends.</p></div>
+  <div class="hub">
+    <div class="hbar"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="6" width="38" height="30" rx="12" fill="#2f5bff"/><path d="M12 36l-4 10 14-10z" fill="#2f5bff"/><rect x="18" y="16" width="32" height="26" rx="11" fill="#ff5a4e"/><path d="M40 42l4 8-12-8z" fill="#ff5a4e"/><circle cx="27" cy="29" r="2.6" fill="#fff"/><circle cx="34" cy="29" r="2.6" fill="#fff"/><circle cx="41" cy="29" r="2.6" fill="#fff"/></svg><b>KChat</b><small>kevinkorexs.github.io/kchat</small></div>
+    <div class="hbody">
+      <div class="hside" aria-hidden="true"><span class="on">🏠</span><span>💬</span><span>👥</span><span>🔔</span><span>⚙️</span></div>
+      <div class="hmain">
+        <div class="htop"><div class="hpic"><svg viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="6" width="38" height="30" rx="12" fill="#2f5bff"/><path d="M12 36l-4 10 14-10z" fill="#2f5bff"/><rect x="18" y="16" width="32" height="26" rx="11" fill="#ff5a4e"/><path d="M40 42l4 8-12-8z" fill="#ff5a4e"/><circle cx="27" cy="29" r="2.6" fill="#fff"/><circle cx="34" cy="29" r="2.6" fill="#fff"/><circle cx="41" cy="29" r="2.6" fill="#fff"/></svg></div>
+          <div class="hhello"><b>Welcome to KChat</b><span>Chats, groups and channels with your friends</span></div></div>
+        <div class="hgrid">
+          <form class="hcard hses" id="lf" autocomplete="off">
+            <h4>Account</h4><p>Log in or make a new account</p>
+            <div class="tabs" role="tablist"><button type="button" id="tIn" class="on">Log in</button><button type="button" id="tUp">Create account</button></div>
+            <label class="lb" for="un">Username</label>
+            <input class="field" id="un" maxlength="16" placeholder="Username" autocapitalize="off" spellcheck="false">
+            <label class="lb" style="margin-top:14px">4-digit PIN</label>
+            <div class="pin" id="pins"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 1"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 2"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 3"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 4"></div>
+            <button class="go" id="go" type="submit">Log in</button>
+            <div class="err" id="lerr" role="alert"></div>
+          </form>
+          <div class="hcol">
+            <div class="hcard hwb"><h4>New here?</h4><p>Tap “Create account”, pick a username and a PIN. That’s it!</p></div>
+            <div class="hcard hfr"><h4>What’s inside</h4><p>Everything you need to chat</p>
+              <div class="htiles"><div class="htile"><b>DMs</b><small>Text your friends</small></div><div class="htile"><b>Groups</b><small>Roles &amp; channels</small></div><div class="htile"><b>Files</b><small>Send up to 4 MB</small></div><div class="htile"><b>Friends</b><small>See who’s online</small></div></div></div>
+          </div>
+        </div>
+        <a class="hcard htt" href="https://www.tiktok.com/@kevltn" target="_blank" rel="noopener"><h4>TikTok: kevltn</h4><p>made by kevltn · tap to follow</p></a>
       </div>
-      <div class="tabs" role="tablist"><button type="button" id="tIn" class="on">Log in</button><button type="button" id="tUp">Create account</button></div>
-      <label class="lb" for="un">Username</label>
-      <input class="field" id="un" maxlength="16" placeholder="Username" autocapitalize="off" spellcheck="false">
-      <label class="lb" style="margin-top:16px">4-digit PIN</label>
-      <div class="pin" id="pins"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 1"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 2"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 3"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 4"></div>
-      <button class="go" id="go" type="submit">Log in</button>
-      <div class="err" id="lerr" role="alert"></div>
-    </form>
-    <div class="credit">made by kevltn · TikTok: kevltn</div>
+    </div>
   </div>
 </section>
 

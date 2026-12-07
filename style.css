@@ -372,3 +372,48 @@ audio{width:240px;max-width:100%;height:40px;display:block;margin:2px 0}
 .fchip:hover,.fchip:focus-visible{background:var(--sheet)}
 .fchip .avw{position:relative;line-height:0}
 .fchip .fn{font-size:.75rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- hub-style login ---------- */
+#login{background:radial-gradient(circle at 30% 20%,#1b2350,#05070f 70%);padding:16px}
+#login .hub{width:min(780px,100%);background:#0d0f17f2;border:1px solid #2a2d3d;border-radius:18px;box-shadow:0 30px 80px #000a;color:#f2f3f8;animation:pop .35s ease-out;color-scheme:dark}
+#login .hbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #22252f}
+#login .hbar svg{width:30px;height:30px}
+#login .hbar b{font-size:1.05rem}
+#login .hbar small{color:#8a8fa3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#login .hbody{display:flex}
+#login .hside{display:flex;flex-direction:column;gap:14px;padding:14px 10px;border-right:1px solid #22252f}
+#login .hside span{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;font-size:18px;opacity:.7}
+#login .hside span.on{background:#1d2030;opacity:1}
+#login .hmain{flex:1;min-width:0;padding:14px;display:grid;gap:12px}
+#login .htop{display:flex;gap:12px}
+#login .hpic{flex:none;width:84px;height:84px;border-radius:14px;background:#1a1d29;display:grid;place-items:center}
+#login .hpic svg{width:56px;height:56px}
+#login .hhello{flex:1;min-width:0;border:1px solid #2a2d3d;border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;background:#111420}
+#login .hhello b{font-size:1.25rem}
+#login .hhello span{color:#9aa0b5;font-size:.9rem}
+#login .hgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+#login .hcol{display:grid;gap:12px;align-content:start}
+#login .hcard{border-radius:14px;padding:14px;border:1px solid #23263a;background:#07080d;position:relative;overflow:hidden}
+#login .hcard h4{margin:0;font-size:1.02rem}
+#login .hcard>p{margin:2px 0 12px;color:#9aa0b5;font-size:.8rem}
+#login .hses{background:radial-gradient(circle at 0 100%,#0f5d44 0,#07080d 65%)}
+#login .hfr{background:radial-gradient(circle at 0 100%,#6b5a10 0,#07080d 62%)}
+#login .hwb{background:linear-gradient(110deg,#b3262e,#3a0d12 55%,#07080d)}
+#login .hwb p{color:#ffd9dc;margin:4px 0 0}
+#login .htt{background:linear-gradient(110deg,#4b3cf0,#3a1d7a 50%,#07080d);text-decoration:none;color:#fff;display:block}
+#login .htt h4{font-size:1.3rem}
+#login .htt p{color:#d9d5ff;margin:2px 0 0}
+#login .htiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#login .htile{background:#1a1d27cc;border:1px solid #2a2d3d;border-radius:10px;padding:9px 11px;min-width:0}
+#login .htile b{display:block;font-size:.85rem}
+#login .htile small{color:#9aa0b5;font-size:.72rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#login .tabs{background:#1a1d27;margin-bottom:14px}
+#login .tabs button{color:#9aa0b5}
+#login .tabs button.on{background:#2a2e40;color:#fff}
+#login label.lb{color:#e6e8f2}
+#login .field{background:#1a1d27;border-color:#2a2d3d;color:#fff}
+#login .pin input{background:#1a1d27;border-color:#2a2d3d;color:#fff;height:54px}
+#login .pin input:focus{border-color:#22c55e}
+#login .go{background:linear-gradient(90deg,#22a06b,#2f5bff)}
+#login .err{color:#ff8a8a}
+@media(max-width:640px){#login .tabs button{font-size:.9rem;white-space:nowrap;padding-inline:6px}#login .hside{display:none}#login .hgrid{grid-template-columns:1fr}#login .hpic{width:64px;height:64px}#login .hpic svg{width:42px;height:42px}#login .hhello b{font-size:1.1rem}}
