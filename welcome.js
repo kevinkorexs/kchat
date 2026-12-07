@@ -1,0 +1,117 @@
+/* KChat welcome screen: shows for a few seconds after you log in, then fades into the app.
+   made by kevltn · TikTok: kevltn */
+'use strict';
+(function(){
+  const HOLD = 2600; // how long the welcome screen stays (ms)
+  const css = `
+  #wel{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 30% 20%,#1b2350,#05070f 70%);transition:opacity .45s ease}
+  #wel.out{opacity:0;pointer-events:none}
+  #wel .win{width:min(760px,100%);max-height:100%;overflow:auto;background:#0d0f17ee;border:1px solid #2a2d3d;border-radius:18px;box-shadow:0 30px 80px #000a;color:#f2f3f8;animation:welIn .5s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes welIn{from{transform:scale(.92) translateY(14px);opacity:0}}
+  #wel .bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #22252f}
+  #wel .bar svg{width:30px;height:30px}
+  #wel .bar b{font-size:1.05rem}
+  #wel .bar small{color:#8a8fa3}
+  #wel .body{display:flex}
+  #wel .side{display:flex;flex-direction:column;gap:14px;padding:14px 10px;border-right:1px solid #22252f;color:#9aa0b5}
+  #wel .side span{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;font-size:18px}
+  #wel .side span.on{background:#1d2030;color:#fff}
+  #wel .main{flex:1;min-width:0;padding:14px;display:grid;gap:12px}
+  #wel .top{display:flex;gap:12px;align-items:stretch}
+  #wel .pic{flex:none;width:92px;height:92px;border-radius:14px;background:#1a1d29;display:grid;place-items:center;overflow:hidden}
+  #wel .pic .av{width:76px!important;height:76px!important;font-size:30px!important}
+  #wel .hello{flex:1;min-width:0;border:1px solid #2a2d3d;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;background:#111420}
+  #wel .hello b{font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wel .hello span{color:#9aa0b5;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wel .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #wel .card{border-radius:14px;padding:14px;border:1px solid #23263a;background:#07080d;position:relative;overflow:hidden}
+  #wel .card h4{margin:0;font-size:1.02rem}
+  #wel .card p{margin:2px 0 10px;color:#9aa0b5;font-size:.78rem}
+  #wel .ses{background:radial-gradient(circle at 0 100%,#0f5d44 0,#07080d 60%)}
+  #wel .fr{background:radial-gradient(circle at 0 100%,#6b5a10 0,#07080d 60%)}
+  #wel .wb{background:linear-gradient(110deg,#b3262e,#3a0d12 55%,#07080d);display:flex;flex-direction:column;justify-content:center}
+  #wel .wb p{color:#ffd9dc;margin:4px 0 0;font-size:.88rem}
+  #wel .tt{background:linear-gradient(110deg,#4b3cf0,#3a1d7a 50%,#07080d);display:flex;flex-direction:column;justify-content:center;text-decoration:none;color:#fff}
+  #wel .tt h4{font-size:1.35rem}
+  #wel .tt p{color:#d9d5ff;margin:2px 0 0;font-size:.9rem}
+  #wel .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #wel .tile{background:#1a1d27cc;border:1px solid #2a2d3d;border-radius:10px;padding:9px 11px;min-width:0}
+  #wel .tile b{display:block;font-size:.85rem}
+  #wel .tile small{color:#9aa0b5;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #wel .load{height:4px;background:#1d2030;border-radius:4px;overflow:hidden}
+  #wel .load i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4b3cf0,#2f5bff,#22c55e);border-radius:4px}
+  #wel .lt{display:flex;justify-content:space-between;color:#8a8fa3;font-size:.78rem;margin-top:-4px}
+  @media(max-width:600px){#wel .side{display:none}#wel .grid{grid-template-columns:1fr}#wel .pic{width:72px;height:72px}#wel .pic .av{width:58px!important;height:58px!important}}
+  @media(prefers-reduced-motion:reduce){#wel .win{animation:none}#wel{transition:none}}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  const logo = '<svg viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="6" width="38" height="30" rx="12" fill="#2f5bff"/><path d="M12 36l-4 10 14-10z" fill="#2f5bff"/><rect x="18" y="16" width="32" height="26" rx="11" fill="#ff5a4e"/><path d="M40 42l4 8-12-8z" fill="#ff5a4e"/></svg>';
+  const tile = (id, t) => `<div class="tile"><b>${t}</b><small id="${id}">…</small></div>`;
+  const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
+
+  let timer = null, tick = null;
+  function show(u){
+    document.getElementById('wel')?.remove();
+    const w = document.createElement('div'); w.id = 'wel'; w.setAttribute('role','status');
+    w.innerHTML = `<div class="win">
+      <div class="bar">${logo}<b>KChat</b><small>kevinkorexs.github.io/kchat</small></div>
+      <div class="body">
+        <div class="side" aria-hidden="true"><span class="on">🏠</span><span>💬</span><span>👥</span><span>🔔</span><span>⚙️</span></div>
+        <div class="main">
+          <div class="top"><div class="pic" id="welPic"></div>
+            <div class="hello"><b id="welHi"></b><span id="welSub"></span></div></div>
+          <div class="grid">
+            <div class="card ses"><h4>Session</h4><p>Info about KChat right now</p>
+              <div class="tiles">${tile('wOn','Online now')}${tile('wAll','Members')}${tile('wPing','Ping')}${tile('wTime','Time')}</div></div>
+            <div style="display:grid;gap:12px">
+              <div class="card wb"><h4 id="welBig">Welcome back!</h4><p id="welMsg">Getting your chats ready…</p></div>
+              <div class="card fr"><h4>Friends</h4><p>See what your friends are up to</p>
+                <div class="tiles">${tile('fOn','Online')}${tile('fOff','Offline')}${tile('fReq','Requests')}${tile('fAll','All')}</div></div>
+            </div>
+          </div>
+          <a class="card tt" href="https://www.tiktok.com/@kevltn" target="_blank" rel="noopener"><h4>TikTok: kevltn</h4><p>made by kevltn · tap to follow</p></a>
+          <div class="load"><i id="welBar"></i></div>
+          <div class="lt"><span id="welLoad">Loading…</span><span>KChat</span></div>
+        </div>
+      </div></div>`;
+    document.body.appendChild(w);
+    const $w = id => document.getElementById(id);
+    $w('welPic').innerHTML = avHTML(u, 'lg');
+    const name = disp(u);
+    $w('welHi').textContent = greet() + ', ' + name + '!';
+    $w('welSub').textContent = '@' + u + ' · KChat Messenger';
+    $w('welBig').textContent = 'Welcome back, ' + name + '!';
+
+    // ping: how long one read from the server takes
+    const t0 = performance.now();
+    db.doc('accounts/' + u).get().then(() => { const el = $w('wPing'); if (el) el.textContent = Math.round(performance.now() - t0) + 'ms'; }).catch(() => { const el = $w('wPing'); if (el) el.textContent = '—'; });
+
+    const steps = ['Connecting…', 'Loading your friends…', 'Loading your chats…', 'Almost there…'];
+    const start = Date.now();
+    const fill = () => {
+      if (!document.getElementById('wel')) return;
+      const set = (id, v) => { const el = $w(id); if (el) el.textContent = v; };
+      const others = [...profiles.keys()].filter(x => x !== u && !profiles.get(x)?.banned);
+      const on = others.filter(x => statusOf(x) !== 'off').length;
+      set('wOn', on + (on === 1 ? ' person' : ' people'));
+      set('wAll', others.length + 1 + ' accounts');
+      set('wTime', new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+      const fr = [...links].filter(([, l]) => l.state === 'friends').map(([x]) => x);
+      const fon = fr.filter(x => statusOf(x) !== 'off').length;
+      set('fOn', fon + ' friends'); set('fOff', (fr.length - fon) + ' friends');
+      set('fReq', [...links.values()].filter(l => l.state === 'pending' && l.to === u).length + ' waiting');
+      set('fAll', fr.length + ' friends');
+      const unread = chats.filter(c => chatUnread(c)).length;
+      set('welMsg', unread ? `You have ${unread} chat${unread === 1 ? '' : 's'} with new messages 💬` : 'No new messages. Say hi to someone 👋');
+      const p = Math.min(1, (Date.now() - start) / HOLD);
+      const bar = $w('welBar'); if (bar) bar.style.width = (p * 100) + '%';
+      set('welLoad', steps[Math.min(steps.length - 1, Math.floor(p * steps.length))]);
+    };
+    fill(); clearInterval(tick); tick = setInterval(fill, 120);
+    clearTimeout(timer);
+    timer = setTimeout(() => { fill(); clearInterval(tick); w.classList.add('out'); setTimeout(() => w.remove(), 500); }, HOLD);
+  }
+
+  const _start = start;
+  start = function(u){ _start(u); try { if (!document.getElementById('app').classList.contains('hide')) show(u); } catch (e) {} };
+})();
