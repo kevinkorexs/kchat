@@ -2,16 +2,18 @@
 // It runs in each person's own tab, signed in as "testbot" on its own, and only answers that person.
 // It accepts friend requests and group invites, shows as online, types, reads and replies.
 // Turn it off: set testBot to false in config.js.        made by kevltn · TikTok: kevltn
-import { firebaseConfig, testBot } from './config.js';
+import * as cfg from './config.js';
+const { firebaseConfig } = cfg;
+const testBot = cfg.testBot || { on: true, pin: '4242' };
 import { initializeApp, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot,
   query, where, FieldPath, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const BOT = 'testbot';
-const BOT_PIN = (testBot && testBot.pin) || '4242';
+const BOT_PIN = testBot.pin || '4242';
 
-if (testBot && testBot.on !== false) {
+if (testBot.on !== false) {
   // wait for fb.js to start the main app, then watch who logs in
   const mainAuth = () => getAuth(getApp());
   const go = () => onAuthStateChanged(mainAuth(), u => {
@@ -36,13 +38,13 @@ async function startBot(who) {
   try { await signInWithEmailAndPassword(bauth, email, pw); }
   catch (e) {
     try { await createUserWithEmailAndPassword(bauth, email, pw); }
-    catch (e2) { console.warn('[testbot] could not sign in:', e2?.code || e2); running = false; return; }
+    catch (e2) { console.warn('[testbot] could not sign in:', e2?.code || e2); oops('sign in: ' + (e2?.code || e2)); running = false; return; }
   }
   try {
     const ref = doc(bfs, 'accounts/' + BOT), s = await getDoc(ref);
     if (!s.exists()) await setDoc(ref, { name: BOT, created: Date.now(), lastSeen: Date.now(), display: 'Test Bot 🧪',
       bio: 'Just here to chat 😄', statusMsg: 'Vibing' });
-  } catch (e) { console.warn('[testbot] account setup failed:', e?.code || e); }
+  } catch (e) { console.warn('[testbot] account setup failed:', e?.code || e); oops('account: ' + (e?.code || e)); }
   presence(null);
   await hello(owner);
   hb = setInterval(() => { presence(null); updateDoc(doc(bfs, 'accounts/' + BOT), { lastSeen: Date.now() }).catch(() => {}); }, 40000);
@@ -113,7 +115,7 @@ async function hello(owner) {
       await addDoc(collection(bfs, 'chats/' + pid + '/msgs'), { from: BOT, at, text });
       handled.set(pid, at);
     }
-  } catch (e) { console.warn('[testbot] hello failed:', e?.code || e); }
+  } catch (e) { console.warn('[testbot] hello failed:', e?.code || e); oops('hello: ' + (e?.code || e)); }
 }
 
 function stopBot() {
@@ -124,6 +126,7 @@ function stopBot() {
 window.addEventListener('pagehide', () => { if (running) deleteDoc(doc(bfs, 'presence/' + BOT)).catch(() => {}); });
 
 function presence(typ) { return setDoc(doc(bfs, 'presence/' + BOT), { st: 'on', typ: typ || null, at: Date.now() }).catch(() => {}); }
+const oops = m => { try { window.toast && window.toast('Test Bot problem', String(m)); } catch {} };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 async function markRead(c) {
