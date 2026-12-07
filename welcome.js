@@ -47,10 +47,16 @@
   #wel .go2:hover{filter:brightness(1.15);transform:translateY(-1px)}
   #wel .go2:active{transform:scale(.97)}
   #wel .go2:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  #wel .side{padding:14px 12px;border-right:0;justify-content:center}
+  #wel .side i{display:block;width:3px;border-radius:3px;flex:1;min-height:200px;background:linear-gradient(#22c55e,#2f5bff,#a855f7);box-shadow:0 0 10px #2f5bffcc,0 0 22px #a855f788;animation:wglow 2.4s ease-in-out infinite alternate}
+  @keyframes wglow{from{opacity:.55}to{opacity:1;filter:brightness(1.35)}}
+  #wel .clk{margin-left:auto;text-align:right;line-height:1.15}
+  #wel .clk b{display:block;font-variant-numeric:tabular-nums}
+  #wel .clk small{color:#8a8fa3;font-size:.72rem;white-space:nowrap}
   #wel .load{height:4px;background:#1d2030;border-radius:4px;overflow:hidden}
   #wel .load i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4b3cf0,#2f5bff,#22c55e);border-radius:4px}
   #wel .lt{display:flex;justify-content:space-between;color:#8a8fa3;font-size:.78rem;margin-top:-4px}
-  @media(max-width:600px){#wel .side{display:none}#wel .grid{grid-template-columns:1fr}#wel .pic{width:72px;height:72px}#wel .pic .av{width:58px!important;height:58px!important}}
+  @media(max-width:600px){#wel .url{display:none}#wel .side{padding:12px 0 12px 10px}#wel .grid{grid-template-columns:1fr}#wel .pic{width:72px;height:72px}#wel .pic .av{width:58px!important;height:58px!important}}
   @media(prefers-reduced-motion:reduce){#wel .win{animation:none}#wel{transition:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -63,15 +69,15 @@
     document.getElementById('wel')?.remove();
     const w = document.createElement('div'); w.id = 'wel'; w.setAttribute('role','status');
     w.innerHTML = `<div class="win">
-      <div class="bar">${logo}<b>KChat</b><small>kevinkorexs.github.io/kchat</small></div>
+      <div class="bar">${logo}<b>KChat</b><small class="url">kevinkorexs.github.io/kchat</small><span class="clk"><b id="wClk"></b><small id="wDate"></small></span></div>
       <div class="body">
-        <div class="side" aria-hidden="true"><span class="on">🏠</span><span>💬</span><span>👥</span><span>🔔</span><span>⚙️</span></div>
+        <div class="side" aria-hidden="true"><i></i></div>
         <div class="main">
           <div class="top"><div class="pic" id="welPic"></div>
             <div class="hello"><b id="welHi"></b><span id="welSub"></span></div></div>
           <div class="grid">
             <div class="card ses"><h4>Session</h4><p>Info about KChat right now</p>
-              <div class="tiles">${tile('wOn','Online now')}${tile('wAll','Members')}${tile('wPing','Ping')}${tile('wTime','Time')}</div></div>
+              <div class="tiles">${tile('wOn','Online now')}${tile('wAll','Members')}${tile('wPing','Ping')}${tile('wTime','Your chats')}</div></div>
             <div style="display:grid;gap:12px">
               <div class="card wb"><h4 id="welBig">Welcome back!</h4><p id="welMsg">Getting your chats ready…</p></div>
               <div class="card fr"><h4>Friends</h4><p>See what your friends are up to</p>
@@ -102,7 +108,9 @@
       const on = others.filter(x => statusOf(x) !== 'off').length;
       set('wOn', on + (on === 1 ? ' person' : ' people'));
       set('wAll', others.length + 1 + ' accounts');
-      set('wTime', new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+      set('wTime', chats.length + (chats.length === 1 ? ' chat' : ' chats'));
+      const nw = new Date(); set('wClk', nw.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }));
+      set('wDate', nw.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }));
       const fr = [...links].filter(([, l]) => l.state === 'friends').map(([x]) => x);
       const fon = fr.filter(x => statusOf(x) !== 'off').length;
       const fs = n => n + (n === 1 ? ' friend' : ' friends');
