@@ -141,6 +141,7 @@ const R = {
 function pick(raw, c) {
   const t = raw.replace(/@testbot\b/ig, '').trim().toLowerCase();
   const who = c.lastFrom;
+  if (/keys keys keys/.test(t)) return 'O ALGO O ALGO!!! 🔑🔑🔑';
   if (/say yes or no/.test(t)) return Math.random() < 0.5 ? 'Yes ✅' : 'No ❌';
   let pool;
   if (raw.startsWith('📎')) pool = R.file;
