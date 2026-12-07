@@ -44,7 +44,7 @@ Open your site, tap **Create account**, and pick a username + 4-digit PIN. Send 
 - **Security:** Firebase checks every read and write on Google's servers using `firestore.rules`. You can only read chats you're in, only open files from chats you're in, and only change group settings your role allows. A few finer rules (which roles can post in a specific channel, slow mode, rank order between roles) are still checked only in the app.
 - **The Claude bot is off** in this version. It needs a paid Claude API key and a server, which GitHub Pages can't provide.
 - **Files:** up to 4 MB, stored in Firestore. The free plan has 1 GB of storage and 50,000 reads/day, plenty for a friend group.
-- **Test Bot 🧪:** while you (kevin) have KChat open, a fake member called **testbot** is online. Add it as a friend or DM it, send files, or invite it to a group and write `@testbot`. It accepts, reads (blue ticks), types and replies. Turn it off in `config.js` (`testBot.on: false`).
+- **Test Bot 🧪:** everyone gets a fake member called **testbot**. It sends each person a friend request and a DM. Text it, send files, or invite it to a group and write `@testbot`. It accepts, reads (blue ticks), types and replies. Turn it off in `config.js` (`testBot.on: false`).
 - **Voice/video calls and voice recording** aren't included.
 - **Updating:** change a file, upload it again on GitHub, and the site updates in about a minute.
 - **`config.js` is public** — that's normal for Firebase web apps. Your security rules are what protect the data.

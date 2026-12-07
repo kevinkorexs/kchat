@@ -22,5 +22,5 @@ export const siteAdmins = ["kevin"];
 export const maintenance = false;
 
 // 🧪 Test Bot: a fake member ("testbot") to test KChat before real members join.
-// It runs while a site admin (kevin) has KChat open. Set on: false to turn it off.
+// Everyone gets it: it adds each person, DMs them, and answers their messages. Set on: false to turn it off.
 export const testBot = { on: true, pin: "4242" };

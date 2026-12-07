@@ -1,8 +1,8 @@
 // 🧪 KChat Test Bot — a fake member to test KChat with before real members join.
-// It runs inside a site admin's browser tab (kevin) and is signed in as "testbot" on its own.
+// It runs in each person's own tab, signed in as "testbot" on its own, and only answers that person.
 // It accepts friend requests and group invites, shows as online, types, reads and replies.
 // Turn it off: set testBot to false in config.js.        made by kevltn · TikTok: kevltn
-import { firebaseConfig, siteAdmins, testBot } from './config.js';
+import { firebaseConfig, testBot } from './config.js';
 import { initializeApp, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot,
@@ -16,7 +16,7 @@ if (testBot && testBot.on !== false) {
   const mainAuth = () => getAuth(getApp());
   const go = () => onAuthStateChanged(mainAuth(), u => {
     const name = u?.email?.split('@')[0];
-    if (name && siteAdmins.includes(name)) startBot(name); else stopBot();
+    if (name && name !== BOT) startBot(name); else stopBot();
   });
   if (window.KC) go(); else window.addEventListener('kc-ready', go, { once: true });
 }
@@ -24,12 +24,14 @@ if (testBot && testBot.on !== false) {
 const bapp = initializeApp(firebaseConfig, 'testbot');
 const bauth = getAuth(bapp);
 const bfs = getFirestore(bapp);
-let running = false, offs = [], hb = null;
+let running = false, offs = [], hb = null, owner = null;
 const handled = new Map(); // chat id -> lastAt we already answered
 const busy = new Set();
 
-async function startBot(owner) {
-  if (running) return; running = true;
+async function startBot(who) {
+  if (running && owner === who) return;
+  if (running) stopBot();
+  running = true; owner = who;
   const email = BOT + '@kchat.app', pw = 'kchat-' + BOT_PIN;
   try { await signInWithEmailAndPassword(bauth, email, pw); }
   catch (e) {
@@ -48,7 +50,7 @@ async function startBot(owner) {
   // accept friend requests
   offs.push(onSnapshot(query(collection(bfs, 'links'), where('members', 'array-contains', BOT)), s => {
     for (const d of s.docs) { const l = d.data();
-      if (l.state === 'pending' && l.to === BOT) setTimeout(() => {
+      if (l.state === 'pending' && l.to === BOT && l.from === owner) setTimeout(() => {
         updateDoc(d.ref, { state: 'friends', at: Date.now() }).catch(() => {});
         addDoc(collection(bfs, 'notifs/' + l.from + '/items'), { from: BOT, type: 'friend_ok', text: 'accepted your friend request', at: Date.now(), read: false }).catch(() => {});
       }, 1500);
@@ -58,6 +60,7 @@ async function startBot(owner) {
   // accept group invites
   offs.push(onSnapshot(query(collection(bfs, 'invites'), where('to', '==', BOT)), s => {
     for (const d of s.docs) { const iv = d.data();
+      if (iv.from !== owner) continue;
       setTimeout(async () => {
         try {
           await updateDoc(doc(bfs, 'chats/' + iv.gid), { members: arrayUnion(BOT) });
@@ -78,6 +81,7 @@ async function startBot(owner) {
       const c = { id: d.id, ...d.data() };
       if (first) { handled.set(c.id, c.lastAt || 0); continue; } // don't answer old messages
       if (!c.lastFrom || c.lastFrom === BOT) continue;
+      if (c.lastFrom !== owner) continue; // each person's own tab answers their messages
       if ((c.lastAt || 0) <= (handled.get(c.id) || 0)) continue;
       handled.set(c.id, c.lastAt || 0);
       const isGroup = c.type === 'group', text = String(c.last || '');
