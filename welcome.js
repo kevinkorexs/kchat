@@ -8,7 +8,6 @@
     d.textContent = n.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
   clk(); setInterval(clk, 1000);
 
-  const HOLD = 2600; // how long the welcome screen stays (ms)
   const css = `
   #wel{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 30% 20%,#1b2350,#05070f 70%);transition:opacity .45s ease}
   #wel.out{opacity:0;pointer-events:none}
@@ -44,6 +43,10 @@
   #wel .tile{background:#1a1d27cc;border:1px solid #2a2d3d;border-radius:10px;padding:9px 11px;min-width:0}
   #wel .tile b{display:block;font-size:.85rem}
   #wel .tile small{color:#9aa0b5;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #wel .go2{width:100%;min-height:48px;border:0;border-radius:12px;background:linear-gradient(90deg,#22a06b,#2f5bff,#7c3aed);color:#fff;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 0 18px #2f5bff66;transition:transform .15s,filter .15s}
+  #wel .go2:hover{filter:brightness(1.15);transform:translateY(-1px)}
+  #wel .go2:active{transform:scale(.97)}
+  #wel .go2:focus-visible{outline:3px solid #fff;outline-offset:2px}
   #wel .load{height:4px;background:#1d2030;border-radius:4px;overflow:hidden}
   #wel .load i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4b3cf0,#2f5bff,#22c55e);border-radius:4px}
   #wel .lt{display:flex;justify-content:space-between;color:#8a8fa3;font-size:.78rem;margin-top:-4px}
@@ -55,7 +58,7 @@
   const tile = (id, t) => `<div class="tile"><b>${t}</b><small id="${id}">…</small></div>`;
   const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 
-  let timer = null, tick = null;
+  let tick = null;
   function show(u){
     document.getElementById('wel')?.remove();
     const w = document.createElement('div'); w.id = 'wel'; w.setAttribute('role','status');
@@ -76,8 +79,7 @@
             </div>
           </div>
           <a class="card tt" href="https://www.tiktok.com/@kevltn" target="_blank" rel="noopener"><h4>TikTok: kevltn</h4><p>made by kevltn · tap to follow</p></a>
-          <div class="load"><i id="welBar"></i></div>
-          <div class="lt"><span id="welLoad">Loading…</span><span>KChat</span></div>
+          <button type="button" class="go2" id="welGo">Let’s go! 🚀</button>
         </div>
       </div></div>`;
     document.body.appendChild(w);
@@ -92,7 +94,6 @@
     const t0 = performance.now();
     db.doc('accounts/' + u).get().then(() => { const el = $w('wPing'); if (el) el.textContent = Math.round(performance.now() - t0) + 'ms'; }).catch(() => { const el = $w('wPing'); if (el) el.textContent = '—'; });
 
-    const steps = ['Connecting…', 'Loading your friends…', 'Loading your chats…', 'Almost there…'];
     const start = Date.now();
     const fill = () => {
       if (!document.getElementById('wel')) return;
@@ -110,13 +111,11 @@
       set('fAll', fs(fr.length));
       const unread = chats.filter(c => chatUnread(c)).length;
       set('welMsg', unread ? `You have ${unread} chat${unread === 1 ? '' : 's'} with new messages 💬` : 'No new messages. Say hi to someone 👋');
-      const p = Math.min(1, (Date.now() - start) / HOLD);
-      const bar = $w('welBar'); if (bar) bar.style.width = (p * 100) + '%';
-      set('welLoad', steps[Math.min(steps.length - 1, Math.floor(p * steps.length))]);
     };
-    fill(); clearInterval(tick); tick = setInterval(fill, 120);
-    clearTimeout(timer);
-    timer = setTimeout(() => { fill(); clearInterval(tick); w.classList.add('out'); setTimeout(() => w.remove(), 500); }, HOLD);
+    fill(); clearInterval(tick); tick = setInterval(fill, 1000);
+    const go = () => { clearInterval(tick); w.classList.add('out'); setTimeout(() => w.remove(), 500); };
+    $w('welGo').addEventListener('click', go);
+    setTimeout(() => $w('welGo')?.focus(), 400);
   }
 
   const _start = start;
