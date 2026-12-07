@@ -1,0 +1,18 @@
+// ============================================================
+//  KChat settings — your Firebase project: kchat-data1
+//  (Found in Firebase console → Project settings → Your apps)
+// ============================================================
+export const firebaseConfig = {
+  apiKey: "AIzaSyAnhSfHrRsol3e6JhmTeRGLDa56zxA4OkE",
+  authDomain: "kchat-data1.firebaseapp.com",
+  databaseURL: "https://kchat-data1-default-rtdb.firebaseio.com",
+  projectId: "kchat-data1",
+  storageBucket: "kchat-data1.firebasestorage.app",
+  messagingSenderId: "840350603463",
+  appId: "1:840350603463:web:00cdf6e8de917f58e546e2",
+  measurementId: "G-QPJYEWZGJH"
+};
+
+// Usernames that can review reports and ban accounts site-wide.
+// Must match the list in firestore.rules (function isSiteAdmin).
+export const siteAdmins = ["kevin"];

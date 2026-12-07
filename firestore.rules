@@ -1,0 +1,165 @@
+rules_version = '2';
+// KChat security rules — checked by Google's servers on every read and write.
+// Paste this whole file into Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- who is asking ----------
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function me() { return request.auth.token.email.split('@')[0]; }
+    // Keep this list the same as siteAdmins in config.js
+    function isSiteAdmin() { return signedIn() && me() in ['kevin']; }
+
+    // ---------- chats & groups ----------
+    function chatData(cid) { return get(/databases/$(database)/documents/chats/$(cid)).data; }
+    function isGroup(c) { return c.get('type', 'dm') == 'group'; }
+    function isMemberOf(cid) { return signedIn() && me() in chatData(cid).members; }
+    function roleOf(c) { return c.get('roles', {}).get(me(), 'member'); }
+    function isOwner(c) { return c.get('owner', '') == me(); }
+    function isAdmin(c) { return isOwner(c) || roleOf(c) == 'admin'; }
+    function rolePerm(c, p) { return c.get('customRoles', {}).get(roleOf(c), {}).get('perms', {}).get(p, false) == true; }
+    function gPerm(c, p) {
+      return isOwner(c)
+        || (roleOf(c) == 'admin' && c.get('adminPerms', {}).get(p, true) != false)
+        || rolePerm(c, p)
+        || (p == 'send' && c.get('settings', {}).get('send', 'all') != 'admins')
+        || (p == 'invite' && c.get('settings', {}).get('invite', 'all') != 'admins')
+        || (p == 'edit' && c.get('settings', {}).get('edit', 'admins') == 'all')
+        || (p == 'pin' && c.get('settings', {}).get('pin', 'admins') == 'all');
+    }
+    function notRestricted(c) {
+      return !(c.get('restricted', {}).get(me(), 0) == -1 || c.get('restricted', {}).get(me(), 0) > request.time.toMillis());
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function activity() { return ['last', 'lastAt', 'lastFrom', 'n', 'cn', 'readN', 'creadN', 'reads', 'creads', 'deliv']; }
+    function groupKeys(c) {
+      return activity()
+        .concat(['nicks'])
+        .concat(gPerm(c, 'pin') ? ['pins'] : [])
+        .concat(gPerm(c, 'edit') ? ['name', 'desc', 'pic'] : [])
+        .concat(isAdmin(c) && gPerm(c, 'edit') ? ['settings', 'code'] : [])
+        .concat(isOwner(c) ? ['adminPerms', 'owner', 'roles', 'members'] : [])
+        .concat(gPerm(c, 'roles') ? ['customRoles', 'roles'] : [])
+        .concat(gPerm(c, 'channels') ? ['channels'] : [])
+        .concat(gPerm(c, 'manage') ? ['roles', 'restricted', 'banned', 'members'] : []);
+    }
+    function onlyOwnNick() {
+      return !('nicks' in changed())
+        || request.resource.data.nicks.diff(resource.data.get('nicks', {})).affectedKeys().hasOnly([me()]);
+    }
+
+    match /chats/{cid} {
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn() && me() in request.resource.data.members && (
+        (request.resource.data.get('type', 'dm') == 'dm'
+          && request.resource.data.members.size() == 2
+          && cid == request.resource.data.members[0] + '__' + request.resource.data.members[1])
+        || (request.resource.data.type == 'group'
+          && request.resource.data.owner == me()
+          && request.resource.data.members == [me()]));
+      allow delete: if signedIn() && isGroup(resource.data) && isOwner(resource.data);
+      allow update: if signedIn() && (
+        // members of a DM: only activity, read receipts and pins
+        (!isGroup(resource.data) && me() in resource.data.members && changed().hasOnly(activity().concat(['pins'])))
+        // group members: whatever their role allows
+        || (isGroup(resource.data) && me() in resource.data.members
+            && changed().hasOnly(groupKeys(resource.data)) && onlyOwnNick())
+        // anyone may leave
+        || (me() in resource.data.members && changed().hasOnly(['members'])
+            && request.resource.data.members == resource.data.members.removeAll([me()]))
+        // joining: only add yourself, with an invite or the current invite code, and not banned
+        || (!(me() in resource.data.members) && !(me() in resource.data.get('banned', []))
+            && changed().hasOnly(['members', 'joinedWith'])
+            && request.resource.data.members.hasAll(resource.data.members)
+            && request.resource.data.members.size() == resource.data.members.size() + 1
+            && me() in request.resource.data.members
+            && (exists(/databases/$(database)/documents/invites/$(cid + '__' + me()))
+                || (request.resource.data.get('joinedWith', '') == resource.data.get('code', '-')
+                    && resource.data.get('settings', {}).get('joinCode', true) != false)))
+      );
+
+      // messages in #general (msgs) and every channel (c_<name>), plus the audit log
+      match /{sub}/{mid} {
+        allow read: if isMemberOf(cid);
+        allow create: if isMemberOf(cid) && request.resource.data.get('from', '') == me()
+          && (!isGroup(chatData(cid)) || (gPerm(chatData(cid), 'send') && notRestricted(chatData(cid))));
+        allow update: if isMemberOf(cid) && (
+          (resource.data.from == me() && request.resource.data.from == me()
+            && changed().hasOnly(['text', 'edited', 'editedAt', 'deleted', 'file', 'reacts', 'hiddenFor', 'pinned', 'modBy']))
+          || changed().hasOnly(['reacts', 'hiddenFor'])
+          || (changed().hasOnly(['pinned']) && (!isGroup(chatData(cid)) || gPerm(chatData(cid), 'pin')))
+          || (isGroup(chatData(cid)) && gPerm(chatData(cid), 'del') && request.resource.data.deleted == true
+            && changed().hasOnly(['deleted', 'text', 'file', 'reacts', 'modBy', 'pinned'])));
+        allow delete: if false;
+      }
+      match /audit/{aid} {
+        allow read: if isMemberOf(cid);
+        allow create: if isMemberOf(cid) && request.resource.data.by == me();
+      }
+    }
+
+    // ---------- people ----------
+    match /accounts/{u} {
+      allow read: if signedIn();
+      allow create: if signedIn() && me() == u && request.resource.data.name == u && !('banned' in request.resource.data);
+      allow update: if signedIn() && (
+        (me() == u && !changed().hasAny(['name', 'created', 'banned']))
+        || (isSiteAdmin() && changed().hasOnly(['banned'])));
+      allow delete: if false;
+    }
+    match /names/{k} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.u == me();
+      allow delete: if signedIn() && resource.data.u == me();
+    }
+    match /prefs/{u} { allow read, write: if signedIn() && me() == u; }
+    match /presence/{u} { allow read: if signedIn(); allow write: if signedIn() && me() == u; }
+    match /links/{id} {
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn() && request.resource.data.from == me() && me() in request.resource.data.members
+        && request.resource.data.state == 'pending'
+        && id == request.resource.data.members[0] + '__' + request.resource.data.members[1];
+      allow update: if signedIn() && resource.data.to == me() && changed().hasOnly(['state', 'at']) && request.resource.data.state == 'friends';
+      allow delete: if signedIn() && me() in resource.data.members;
+    }
+    match /notifs/{u}/items/{id} {
+      allow read, update, delete: if signedIn() && me() == u;
+      allow create: if signedIn() && request.resource.data.from == me();
+    }
+    match /saved/{u}/items/{id} { allow read, write: if signedIn() && me() == u; }
+
+    // ---------- group invites & codes ----------
+    match /invites/{id} {
+      allow read: if signedIn() && (resource.data.to == me() || resource.data.from == me() || isMemberOf(resource.data.gid));
+      allow create: if signedIn() && request.resource.data.from == me()
+        && id == request.resource.data.gid + '__' + request.resource.data.to
+        && isMemberOf(request.resource.data.gid) && gPerm(chatData(request.resource.data.gid), 'invite');
+      allow delete: if signedIn() && (resource.data.to == me() || resource.data.from == me() || isAdmin(chatData(resource.data.gid)));
+    }
+    match /codes/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && isAdmin(chatData(request.resource.data.gid));
+      allow delete: if signedIn() && isAdmin(chatData(resource.data.gid));
+    }
+
+    // ---------- files: only members of the chat a file was sent to can read it ----------
+    match /files/{fid} {
+      allow read: if signedIn() && isMemberOf(resource.data.chat);
+      allow create: if signedIn() && request.resource.data.by == me() && isMemberOf(request.resource.data.chat);
+      allow delete: if signedIn() && resource.data.by == me();
+      match /parts/{i} {
+        allow read: if signedIn() && isMemberOf(get(/databases/$(database)/documents/files/$(fid)).data.chat);
+        allow create, delete: if signedIn() && get(/databases/$(database)/documents/files/$(fid)).data.by == me();
+      }
+    }
+
+    // ---------- reports ----------
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.by == me() && request.resource.data.status == 'open';
+      allow read: if signedIn() && (isSiteAdmin() || resource.data.by == me()
+        || (resource.data.group != '' && isMemberOf(resource.data.group) && gPerm(chatData(resource.data.group), 'manage')));
+      allow update: if signedIn() && changed().hasOnly(['status', 'handledBy']) && (isSiteAdmin()
+        || (resource.data.group != '' && isMemberOf(resource.data.group) && gPerm(chatData(resource.data.group), 'manage')));
+    }
+  }
+}

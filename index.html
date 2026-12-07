@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KChat Messenger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="login">
+  <div>
+    <form class="card" id="lf" autocomplete="off">
+      <div class="logo">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="6" width="38" height="30" rx="12" fill="#2f5bff"/><path d="M12 36l-4 10 14-10z" fill="#2f5bff"/><rect x="18" y="16" width="32" height="26" rx="11" fill="#ff5a4e"/><path d="M40 42l4 8-12-8z" fill="#ff5a4e"/><circle cx="27" cy="29" r="2.6" fill="#fff"/><circle cx="34" cy="29" r="2.6" fill="#fff"/><circle cx="41" cy="29" r="2.6" fill="#fff"/></svg>
+        <div><h1>KChat</h1><p>Chats, groups and channels with your friends.</p></div>
+      </div>
+      <div class="tabs" role="tablist"><button type="button" id="tIn" class="on">Log in</button><button type="button" id="tUp">Create account</button></div>
+      <label class="lb" for="un">Username</label>
+      <input class="field" id="un" maxlength="16" placeholder="e.g. kevin" autocapitalize="off" spellcheck="false">
+      <label class="lb" style="margin-top:16px">4-digit PIN</label>
+      <div class="pin" id="pins"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 1"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 2"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 3"><input inputmode="numeric" maxlength="1" aria-label="PIN digit 4"></div>
+      <button class="go" id="go" type="submit">Log in</button>
+      <div class="err" id="lerr" role="alert"></div>
+    </form>
+    <div class="credit">made by kevltn · TikTok: kevltn</div>
+  </div>
+</section>
+
+<section id="app" class="hide">
+  <nav class="rail" aria-label="Main">
+    <button class="ib opt" id="collapse" aria-label="Collapse sidebar"><span data-ic="side"></span><span class="tip">Collapse sidebar</span></button>
+    <div class="sep"></div>
+    <button class="ib on" data-view="dms" aria-label="Direct messages"><span data-ic="chat"></span><span class="badge hide" data-badge="dms"></span><span class="tip">Direct messages</span></button>
+    <button class="ib" data-view="groups" aria-label="Groups"><span data-ic="users"></span><span class="badge hide" data-badge="groups"></span><span class="tip">Groups</span></button>
+    <button class="ib" data-view="friends" aria-label="Friends"><span data-ic="userplus"></span><span class="badge hide" data-badge="friends"></span><span class="tip">Friends</span></button>
+    <button class="ib" data-view="notifs" aria-label="Notifications"><span data-ic="bell"></span><span class="badge hide" data-badge="notifs"></span><span class="tip">Notifications</span></button>
+    <button class="ib" data-view="saved" aria-label="Saved messages"><span data-ic="bookmark"></span><span class="tip">Saved messages</span></button>
+    <button class="ib" data-view="search" aria-label="Search"><span data-ic="search"></span><span class="tip">Search</span></button>
+    <div class="grow"></div>
+    <button class="ib opt" id="setBtn" aria-label="Settings"><span data-ic="sliders"></span><span class="tip">Settings</span></button>
+    <button class="meav" id="meBtn" aria-label="Your profile and status"><span class="avw"><span class="av" id="meAv"></span><span class="st on" id="meSt"></span></span></button>
+  </nav>
+
+  <aside class="panel" id="panel">
+    <div class="phead"><h2 id="pTitle">Messages</h2><span id="pActs" class="acts"></span></div>
+    <div class="psearch" id="pSearchW"><span data-ic="search" data-s="1"></span><input class="field" id="pSearch" placeholder="Search" autocomplete="off" aria-label="Search"></div>
+    <div class="ptabs" id="pTabs"></div>
+    <div class="pbody" id="pBody"></div>
+    <div class="credit" style="color:var(--mute);padding:6px">made by kevltn · TikTok: kevltn</div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="hero" id="hero"><div><svg viewBox="0 0 260 180" aria-hidden="true"><rect x="10" y="20" width="150" height="70" rx="26" fill="#2f5bff"/><path d="M40 90l-12 26 40-26z" fill="#2f5bff"/><rect x="40" y="44" width="80" height="10" rx="5" fill="#fff" opacity=".8"/><rect x="40" y="62" width="50" height="10" rx="5" fill="#fff" opacity=".6"/><rect x="100" y="90" width="150" height="64" rx="24" fill="#ff5a4e"/><path d="M226 154l10 22-36-22z" fill="#ff5a4e"/><rect x="122" y="104" width="44" height="36" rx="6" fill="#fff"/><path d="M152 104v10h14" fill="none" stroke="#ff5a4e" stroke-width="4"/><rect x="176" y="112" width="56" height="8" rx="4" fill="#fff" opacity=".8"/><rect x="176" y="126" width="36" height="8" rx="4" fill="#fff" opacity=".6"/></svg><h3>Welcome to KChat</h3><p>Pick a conversation, add friends, or start a group.<br>Right-click or long-press any message for more options.</p></div></div>
+    <div id="thread" class="hide" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+      <div class="thtop">
+        <button class="ib back" id="back" aria-label="Back"><span data-ic="back"></span></button>
+        <button class="thhead" id="thHead" aria-label="Open conversation info"><span class="avw" id="thAvW"></span><span style="overflow:hidden;flex:1"><b id="thName"></b><span class="sl" id="thSl"></span></span></button>
+        <button class="ib" id="thSearch" aria-label="Search in this chat"><span data-ic="search"></span></button>
+        <button class="ib opt" id="thMedia" aria-label="Media, files and links"><span data-ic="image"></span></button>
+        <button class="ib" id="thMore" aria-label="More options"><span data-ic="more"></span></button>
+      </div>
+      <div class="chans hide" id="chans" role="tablist" aria-label="Channels"></div>
+      <button class="pinbar hide" id="pinbar"><span data-ic="pin" data-s="1"></span><span id="pinTxt"></span><small id="pinN"></small></button>
+      <div id="msgs" tabindex="-1"></div>
+      <div class="typing" id="typing" aria-live="polite"></div>
+      <div class="prog hide" id="prog"><i></i></div>
+      <div class="ctx hide" id="ctx"><span data-ic="reply" id="ctxIc"></span><div><b id="ctxH"></b><span id="ctxT"></span></div><button type="button" class="ib" id="ctxX" aria-label="Cancel"><span data-ic="x"></span></button></div>
+      <div class="locked hide" id="locked"></div>
+      <form class="comp" id="cf">
+        <div class="pop mention hide" id="mention" role="listbox"></div>
+        <div class="pop emopick hide" id="emopick"></div>
+        <button type="button" class="ib" id="emoBtn" aria-label="Emoji"><span data-ic="smile"></span></button>
+        <button type="button" class="ib" id="clip" aria-label="Attach a file"><span data-ic="clip"></span></button>
+        <input type="file" id="file" class="hide" multiple>
+        <textarea id="tx" placeholder="Message" rows="1" aria-label="Message"></textarea>
+        <button class="send" id="sendBtn" aria-label="Send"><span data-ic="send"></span></button>
+      </form>
+    </div>
+  </main>
+</section>
+
+<div class="modal hide" id="dashM" role="dialog" aria-modal="true" aria-label="Settings"><div class="sheet dash" id="dash"></div></div>
+<div class="modal hide" id="profM" role="dialog" aria-modal="true" aria-label="Profile"><div class="sheet" id="prof"></div></div>
+<div class="modal hide" id="genM" role="dialog" aria-modal="true" aria-labelledby="genH">
+  <div class="sheet wide">
+    <button type="button" class="x" data-close aria-label="Close"><span data-ic="x"></span></button>
+    <h2 id="genH"></h2>
+    <div id="genB"></div>
+  </div>
+</div>
+<div class="modal hide" id="confM" role="alertdialog" aria-modal="true" aria-labelledby="confT">
+  <div class="sheet">
+    <h2 id="confT" style="margin-right:0"></h2>
+    <p id="confP" style="color:var(--mute);margin-top:0"></p>
+    <div class="acts" style="justify-content:flex-end"><button class="mini" id="confNo">Cancel</button><button class="mini dan" id="confYes">OK</button></div>
+  </div>
+</div>
+<div id="menuBg" class="hide" style="position:fixed;inset:0;z-index:29;background:#0003"></div>
+<div class="menu hide" id="menu" role="menu"></div>
+<div class="lightbox hide" id="lightbox" role="dialog" aria-modal="true" aria-label="Media viewer"><button class="x" id="lbX" aria-label="Close"><span data-ic="x"></span></button><div id="lbBody"></div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script type="module" src="fb.js"></script>
+<script src="core.js"></script>
+<script src="social.js"></script>
+<script src="panel.js"></script>
+<script src="chat.js"></script>
+<script src="groups.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>
