@@ -8,7 +8,7 @@ const testBot = cfg.testBot || { on: true, pin: '4242' };
 import { initializeApp, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot,
-  query, where, FieldPath, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+  query, where, orderBy, limit, getDocs, FieldPath, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const BOT = 'testbot';
 const BOT_PIN = testBot.pin || '4242';
@@ -142,6 +142,9 @@ async function reply(c, text) {
     await markRead(c);                       // blue ticks
     await wait(400);
     await presence(c.id);                    // "Test Bot is typing…"
+    // read the full message (the chat preview is cut at 90 letters)
+    try { const q = await getDocs(query(collection(bfs, 'chats/' + c.id + '/msgs'), orderBy('at', 'desc'), limit(1)));
+      const m = q.docs[0]?.data(); if (m && m.from === owner) text = (m.file ? '📎 ' : '') + String(m.text || ''); } catch {}
     const answer = pick(text, c);
     await wait(Math.min(900 + answer.length * 35, 3500));
     const fresh = await getDoc(doc(bfs, 'chats/' + c.id));
@@ -174,7 +177,7 @@ function pick(raw, c) {
   const t = raw.replace(/@testbot\b/ig, '').trim().toLowerCase();
   const who = c.lastFrom;
   if (/keys keys keys/.test(t)) return 'O ALGO O ALGO!!! 🔑🔑🔑';
-  if (/say yes or no/.test(t)) return Math.random() < 0.5 ? 'Yes ✅' : 'No ❌';
+  if (/yes or no|yes\/no|\by\/n\b/.test(t)) return Math.random() < 0.5 ? 'Yes ✅' : 'No ❌';
   let pool;
   if (raw.startsWith('📎')) pool = R.file;
   else if (/^(hi|hey|hello|yo|sup|hii+|heyy+|wsg|wassup|hola)\b/.test(t)) pool = R.hi(who);
