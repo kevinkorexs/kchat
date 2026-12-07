@@ -6,7 +6,7 @@
   const css = `
   #wel{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 30% 20%,#1b2350,#05070f 70%);transition:opacity .45s ease}
   #wel.out{opacity:0;pointer-events:none}
-  #wel .win{width:min(760px,100%);max-height:100%;overflow:auto;background:#0d0f17ee;border:1px solid #2a2d3d;border-radius:18px;box-shadow:0 30px 80px #000a;color:#f2f3f8;animation:welIn .5s cubic-bezier(.2,.9,.3,1.2)}
+  #wel .win{width:min(640px,100%);font-size:.93rem;max-height:100%;overflow:auto;background:#0d0f17ee;border:1px solid #2a2d3d;border-radius:18px;box-shadow:0 30px 80px #000a;color:#f2f3f8;animation:welIn .5s cubic-bezier(.2,.9,.3,1.2)}
   @keyframes welIn{from{transform:scale(.92) translateY(14px);opacity:0}}
   #wel .bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #22252f}
   #wel .bar svg{width:30px;height:30px}
