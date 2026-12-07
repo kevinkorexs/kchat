@@ -90,11 +90,16 @@
       </div></div>`;
     document.body.appendChild(w);
     const $w = id => document.getElementById(id);
-    $w('welPic').innerHTML = avHTML(u, 'lg');
-    const name = disp(u);
-    $w('welHi').textContent = greet() + ', ' + name + '!';
+    // picture and name come in after your profile loads, so keep refreshing them
+    let lastPic = '';
+    const paintMe = () => {
+      const h = avHTML(u, 'lg'); if (h !== lastPic) { lastPic = h; $w('welPic').innerHTML = h; }
+      const name = disp(u);
+      $w('welHi').textContent = greet() + ', ' + name + '!';
+      $w('welBig').textContent = 'Welcome back, ' + name + '!';
+    };
+    paintMe();
     $w('welSub').textContent = '@' + u + ' · KChat Messenger';
-    $w('welBig').textContent = 'Welcome back, ' + name + '!';
 
     // ping: how long one read from the server takes
     const t0 = performance.now();
@@ -103,6 +108,7 @@
     const start = Date.now();
     const fill = () => {
       if (!document.getElementById('wel')) return;
+      paintMe();
       const set = (id, v) => { const el = $w(id); if (el) el.textContent = v; };
       const others = [...profiles.keys()].filter(x => x !== u && !profiles.get(x)?.banned);
       const on = others.filter(x => statusOf(x) !== 'off').length;
@@ -120,7 +126,7 @@
       const unread = chats.filter(c => chatUnread(c)).length;
       set('welMsg', unread ? `You have ${unread} chat${unread === 1 ? '' : 's'} with new messages 💬` : 'No new messages. Say hi to someone 👋');
     };
-    fill(); clearInterval(tick); tick = setInterval(fill, 1000);
+    fill(); clearInterval(tick); tick = setInterval(fill, 300);
     const go = () => { clearInterval(tick); w.classList.add('out'); setTimeout(() => w.remove(), 500); };
     $w('welGo').addEventListener('click', go);
     setTimeout(() => $w('welGo')?.focus(), 400);
