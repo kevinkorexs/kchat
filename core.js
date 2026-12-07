@@ -217,8 +217,10 @@ $('lf').addEventListener('submit',async e=>{
   try{
     if(mode==='up'){
       await KC.signUp(u,pin);
-      if(await nameTaken(u,u)){await KC.signOut();return err('Someone already uses that as their display name.')}
-      await ref.set({name:u,created:Date.now(),lastSeen:Date.now()});
+      const old=await ref.get();
+      if(old.exists){if(old.data().banned){await KC.signOut();return err('This account has been banned by a KChat admin.')}}
+      else{if(await nameTaken(u,u)){await KC.signOut();return err('Someone already uses that as their display name.')}
+        await ref.set({name:u,created:Date.now(),lastSeen:Date.now()})}
     }else{
       await KC.signIn(u,pin);
       const s=await ref.get();
