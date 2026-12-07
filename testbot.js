@@ -6,7 +6,7 @@ import * as cfg from './config.js';
 const { firebaseConfig } = cfg;
 const testBot = cfg.testBot || { on: true, pin: '4242' };
 import { initializeApp, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getAuth, initializeAuth, browserSessionPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot,
   query, where, orderBy, limit, getDocs, FieldPath, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
@@ -24,7 +24,7 @@ if (testBot.on !== false) {
 }
 
 const bapp = initializeApp(firebaseConfig, 'testbot');
-const bauth = getAuth(bapp);
+const bauth = initializeAuth(bapp, { persistence: browserSessionPersistence });
 const bfs = getFirestore(bapp);
 let running = false, offs = [], hb = null, owner = null, botFriends = '';
 const handled = new Map(); // chat id -> lastAt we already answered

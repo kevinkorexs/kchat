@@ -2,13 +2,14 @@
 // it uses everywhere, backed by Firebase Auth + Cloud Firestore.  made by kevltn
 import { firebaseConfig, siteAdmins, maintenance } from './config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+import { initializeAuth, browserSessionPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,
   updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot,
   query, where, orderBy, limit, FieldPath, deleteField, arrayUnion } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+// login only lasts while the tab is open: close the tab and you have to log in again
+const auth = initializeAuth(app, { persistence: browserSessionPersistence });
 const fs = getFirestore(app);
 
 const CODES = { 'permission-denied': 'invalid_argument', 'invalid-argument': 'invalid_argument', 'resource-exhausted': 'resource_exhausted', 'unavailable': 'unavailable', 'not-found': 'invalid_argument' };
