@@ -39,7 +39,7 @@ async function startBot() {
   try {
     const ref = doc(bfs, 'accounts/' + BOT), s = await getDoc(ref);
     if (!s.exists()) await setDoc(ref, { name: BOT, created: Date.now(), lastSeen: Date.now(), display: 'Test Bot 🧪',
-      bio: 'A fake member for testing KChat. I reply to DMs and to @testbot in groups.', statusMsg: 'Here to test stuff' });
+      bio: 'Just here to chat 😄', statusMsg: 'Vibing' });
   } catch (e) { console.warn('[testbot] account setup failed:', e?.code || e); }
   presence(null);
   hb = setInterval(() => { presence(null); updateDoc(doc(bfs, 'accounts/' + BOT), { lastSeen: Date.now() }).catch(() => {}); }, 40000);
@@ -123,19 +123,39 @@ async function reply(c, text) {
 }
 
 const any = a => a[Math.floor(Math.random() * a.length)];
+let lastSaid = '';
+const R = {
+  hi: w => [`Hey ${w}! 👋`, 'Yo! What’s up?', `Hii ${w} 😄`, 'Heyyy', 'Wsg 😎', 'Yooo', `Sup ${w}`, 'Hey! I was just about to text you lol', 'Hello hello 👋', 'Ayy what’s good'],
+  how: ['I’m good! wbu?', 'Chillin 😎 you?', 'Pretty good ngl', 'Tired lol but good', 'Just vibing rn', 'Bored honestly 😭 wbu', 'Good good! what you up to?', 'Eating rn lol', 'Playing some games 🎮', 'Not much, hbu?'],
+  lol: ['😂😂', 'LMAO', 'bro 💀', 'haha fr', 'I’m dead 💀💀', 'nah that’s crazy 😭', 'LOL', 'stoppp 😂', 'why is that so funny', 'bruh 😭'],
+  bye: ['Bye! 👋', 'Later! 🫡', 'Gn! 🌙', 'Cya!', 'Talk later 👋', 'Peace ✌️', 'Bye bye 😄', 'Sleep well 😴'],
+  thx: ['np! 😄', 'anytime 🫶', 'you got it 👍', 'ofc!', 'no problem bro', 'yw 😊'],
+  game: ['Roblox?? Invite me 🎮', 'What game are we playing 👀', 'I’m down to play', 'Is it fun tho?', 'Bro I’m so bad at that game 😭', 'Send me the link 👀', 'Let’s 1v1 😤'],
+  q: ['Hmm good question 🤔', 'Yeah probably!', 'Idk honestly 😅', 'Ask me later 😂', 'Maybe?', 'Nah I don’t think so', 'Yeah for sure', 'Lowkey yes', 'Hmm… hard to say', 'Why do you ask 👀', 'That’s a tough one', 'I’d say yeah', 'Depends tbh', 'Ooh idk, what do you think?'],
+  file: ['Ooh nice 👀', 'Got it 👍', 'Wait that’s actually cool', 'Thanks for sending!', 'Lemme check it out', 'Yooo 🔥'],
+  sad: ['Aw that sucks 😕', 'Damn I’m sorry bro', 'You good?', 'That’s rough 😞', 'Sending hugs 🫂'],
+  hype: ['LET’S GOOO 🔥', 'W 🏆', 'Yesss 🎉', 'That’s huge!!', 'No way!! congrats 🥳', 'Big W fr'],
+  agree: ['Fr', 'Facts 💯', 'Real', 'Exactly', 'True true', 'Same honestly', 'Ong', 'Yep'],
+  any: ['Fr?', 'Nice 😄', 'Okay okay 👀', 'Bet 🤝', 'For real?', 'Interesting… tell me more', 'Lol okay', 'Wait really?', 'That’s cool', 'Ngl that’s kinda fire 🔥', 'Hmm 🤔', 'Oh word?', 'Yeah I feel that', 'Wdym? 😂', 'Bro what 😭', 'No shot', 'Ayy nice', 'Hahaha', 'Ok but why tho', 'Sounds good to me 👍', 'Wait tell me everything', 'Ooh 👀', 'Mhm mhm', 'I was literally just thinking that', 'Crazy', 'Love that', 'Lowkey same', 'Big if true 😂'],
+};
 function pick(raw, c) {
   const t = raw.replace(/@testbot\b/ig, '').trim().toLowerCase();
   const who = c.lastFrom;
   if (/say yes or no/.test(t)) return Math.random() < 0.5 ? 'Yes ✅' : 'No ❌';
-  if (raw.startsWith('📎')) return any(['Got your file 👍', 'File received! It opened fine on my end ✅', 'Nice, the file came through 📁']);
-  if (/^(hi|hey|hello|yo|sup|hii+|heyy+|wsg|wassup)\b/.test(t)) return any([`Hey ${who}! 👋`, 'Yo! What’s up?', `Hii ${who} 😄`, 'Hey hey! KChat is working 🎉']);
-  if (/how are (you|u)|hru|wyd/.test(t)) return any(['I’m good, just testing KChat 😎 wbu?', 'Chillin in the database 😅', 'Doing great! Messages are coming through fast ⚡']);
-  if (/\b(lol|lmao|haha|💀|😂)/.test(t)) return any(['😂😂', 'LMAO', 'bro 💀', 'haha fr']);
-  if (/\b(test|testing|works|working)\b/.test(t)) return any(['✅ Got it! Your message reached me.', 'Test passed ✅ Message delivered and read.', 'Working perfectly on my end 👌']);
-  if (/\b(bye|gn|good night|cya|later)\b/.test(t)) return any(['Bye! 👋', 'Later! 🫡', 'Gn! 🌙']);
-  if (/\b(thanks|thx|ty)\b/.test(t)) return any(['np! 😄', 'anytime 🫶', 'you got it 👍']);
-  if (/\b(roblox|game)\b/.test(t)) return any(['Roblox?? Invite me 🎮', 'What game are we playing 👀']);
-  if (/\?$/.test(t)) return any(['Hmm good question 🤔', 'Yeah probably!', 'Idk honestly 😅', 'Ask me again later 😂']);
-  if (/\b(help|commands)\b/.test(t)) return 'I’m the KChat Test Bot 🧪 I reply to your DMs, accept friend requests and group invites, and answer when you @testbot in a group. Send me a file to test uploads!';
-  return any(['Got it 👍', 'For real?', 'Nice 😄', 'Okay okay 👀', 'Message received ✅', 'Interesting… tell me more', 'Bet 🤝']);
+  let pool;
+  if (raw.startsWith('📎')) pool = R.file;
+  else if (/^(hi|hey|hello|yo|sup|hii+|heyy+|wsg|wassup|hola)\b/.test(t)) pool = R.hi(who);
+  else if (/how are (you|u)|hru|wyd|what.?s up|how.?s it going/.test(t)) pool = R.how;
+  else if (/\b(lol|lmao|haha+|lmfao)\b|💀|😂|🤣/.test(t)) pool = R.lol;
+  else if (/\b(bye|gn|good ?night|cya|later|ttyl)\b/.test(t)) pool = R.bye;
+  else if (/\b(thanks|thank you|thx|ty)\b/.test(t)) pool = R.thx;
+  else if (/\b(roblox|game|games|play|fortnite|minecraft)\b/.test(t)) pool = R.game;
+  else if (/\b(sad|bad day|tired|sick|lost|hate)\b|😭|😢|😞/.test(t)) pool = R.sad;
+  else if (/\b(won|win|got it|finished|done|yay|lets go|let’s go)\b|🎉|🔥/.test(t)) pool = R.hype;
+  else if (/\?$/.test(t)) pool = R.q;
+  else if (/\b(fr|facts|true|same|real|ong)\b/.test(t)) pool = R.agree;
+  else pool = R.any;
+  let a = any(pool);
+  if (a === lastSaid && pool.length > 1) a = any(pool.filter(x => x !== lastSaid));
+  return lastSaid = a;
 }
