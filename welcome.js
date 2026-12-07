@@ -43,7 +43,7 @@
   #wel .tile{background:#1a1d27cc;border:1px solid #2a2d3d;border-radius:10px;padding:9px 11px;min-width:0}
   #wel .tile b{display:block;font-size:.85rem}
   #wel .tile small{color:#9aa0b5;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-  #wel .go2{width:100%;min-height:48px;border:0;border-radius:12px;background:linear-gradient(90deg,#22a06b,#2f5bff,#7c3aed);color:#fff;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 0 18px #2f5bff66;transition:transform .15s,filter .15s}
+  #wel .go2{position:sticky;bottom:8px;z-index:3;width:100%;min-height:48px;border:0;border-radius:12px;background:linear-gradient(90deg,#22a06b,#2f5bff,#7c3aed);color:#fff;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 0 18px #2f5bff66;transition:transform .15s,filter .15s}
   #wel .go2:hover{filter:brightness(1.15);transform:translateY(-1px)}
   #wel .go2:active{transform:scale(.97)}
   #wel .go2:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -56,7 +56,7 @@
   #wel .load{height:4px;background:#1d2030;border-radius:4px;overflow:hidden}
   #wel .load i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4b3cf0,#2f5bff,#22c55e);border-radius:4px}
   #wel .lt{display:flex;justify-content:space-between;color:#8a8fa3;font-size:.78rem;margin-top:-4px}
-  @media(max-width:600px){#wel .url{display:none}#wel .side{padding:12px 0 12px 10px}#wel .grid{grid-template-columns:1fr}#wel .pic{width:72px;height:72px}#wel .pic .av{width:58px!important;height:58px!important}}
+  @media(max-width:600px){#wel{padding:10px}#wel .main{gap:9px;padding:10px}#wel .card{padding:11px}#wel .card p{margin-bottom:7px}#wel .tile{padding:6px 9px}#wel .hello{padding:10px 12px}#wel .hello b{font-size:1.05rem}#wel .tt h4{font-size:1.1rem}#wel .bar{padding:9px 12px}#wel .url{display:none}#wel .side{padding:12px 0 12px 10px}#wel .grid{grid-template-columns:1fr}#wel .pic{width:72px;height:72px}#wel .pic .av{width:58px!important;height:58px!important}}
   @media(prefers-reduced-motion:reduce){#wel .win{animation:none}#wel{transition:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
