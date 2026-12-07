@@ -354,3 +354,12 @@ audio{width:240px;max-width:100%;height:40px;display:block;margin:2px 0}
   .grid2{grid-template-columns:1fr}
   .set{flex-wrap:wrap}.set select{width:100%}
 }
+
+/* ---------- "down / being fixed" screen ---------- */
+#down{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;align-content:center;padding:24px 16px;overflow:auto}
+.downcard{width:min(420px,100%);background:var(--sheet);border-radius:28px;padding:30px 24px;text-align:center;box-shadow:var(--sh-l);animation:pop .35s ease-out}
+.downcard svg{width:120px;height:96px;margin:0 auto;display:block;animation:wobble 2.4s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-4px)}}
+.code404{font-size:3.4rem;font-weight:800;line-height:1;margin:14px 0 6px;background:linear-gradient(90deg,var(--me),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.downcard h1{font-size:1.5rem;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.downcard p{color:var(--mute);margin:0 0 6px}

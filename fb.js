@@ -1,6 +1,6 @@
 // KChat ↔ Firebase bridge. Gives the app the same db / presence / download helpers
 // it uses everywhere, backed by Firebase Auth + Cloud Firestore.  made by kevltn
-import { firebaseConfig, siteAdmins } from './config.js';
+import { firebaseConfig, siteAdmins, maintenance } from './config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,
   updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -93,7 +93,7 @@ const pw = pin => `kchat-${pin}`;
 const AUTHERR = { 'auth/email-already-in-use': 'That username is taken.', 'auth/invalid-credential': 'Wrong username or PIN.', 'auth/wrong-password': 'Wrong username or PIN.', 'auth/user-not-found': 'Wrong username or PIN.', 'auth/too-many-requests': 'Too many tries. Wait a few minutes and try again.', 'auth/network-request-failed': 'No connection. Check your internet.', 'auth/operation-not-allowed': 'Email/Password sign-in isn’t turned on in Firebase yet.' };
 const authMsg = e => AUTHERR[e?.code] || 'Something went wrong. Try again.';
 window.KC = {
-  mode: 'firebase', siteAdmins, bot: false,
+  mode: 'firebase', siteAdmins, maintenance: !!maintenance, bot: false,
   signUp: async (u, pin) => { try { await createUserWithEmailAndPassword(auth, email(u), pw(pin)); } catch (e) { throw { message: authMsg(e) }; } watchPresence(); },
   signIn: async (u, pin) => { try { await signInWithEmailAndPassword(auth, email(u), pw(pin)); } catch (e) { throw { message: authMsg(e) }; } watchPresence(); },
   signOut: async () => { await room.presence({ u: null }); try { unPres && unPres(); unPres = null; } catch {} await signOut(auth); },

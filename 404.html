@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oops! · KChat</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2a52e6,#070c22);--sheet:light-dark(#fff,#111833);--ink:light-dark(#10172e,#eef1ff);--mute:light-dark(#5b6584,#97a1c6)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;display:grid;place-items:center;align-content:center;padding:24px 16px}
+.card{width:min(420px,100%);background:var(--sheet);border-radius:28px;padding:30px 24px;text-align:center;box-shadow:0 24px 60px #0007;animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(12px) scale(.98);opacity:0}}
+svg{width:120px;height:96px;display:block;margin:0 auto;animation:wobble 2.4s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-4px)}}
+.code{font-size:3.4rem;font-weight:800;line-height:1;margin:14px 0 6px;background:linear-gradient(90deg,#2f5bff,#ff5a4e);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:1.5rem;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+p{color:var(--mute);margin:0 0 18px}
+a.go{display:block;min-height:52px;line-height:52px;border-radius:14px;background:#2f5bff;color:#fff;font-weight:700;text-decoration:none}
+a.go:focus-visible{outline:3px solid #ff5a4e;outline-offset:2px}
+.credit{color:#ffffffbf;font-size:13px;text-align:center;padding:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <svg viewBox="0 0 120 96" aria-hidden="true"><rect x="6" y="10" width="78" height="56" rx="22" fill="#2f5bff"/><path d="M24 66l-8 20 26-20z" fill="#2f5bff"/><rect x="40" y="30" width="74" height="54" rx="21" fill="#ff5a4e"/><path d="M96 84l8 12-24-12z" fill="#ff5a4e"/><path d="M62 49l8 8m0-8l-8 8M84 49l8 8m0-8l-8 8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M68 74q9-7 18 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    <div class="code">404</div>
+    <h1>Oops, chats were too heavy!</h1>
+    <p>KChat is getting fixed. We’ll be back soon.</p>
+    <a class="go" href="/kchat/">Back to KChat</a>
+  </div>
+  <div class="credit">made by kevltn · TikTok: kevltn</div>
+</main>
+</body>
+</html>

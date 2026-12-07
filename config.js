@@ -16,3 +16,7 @@ export const firebaseConfig = {
 // Usernames that can review reports and ban accounts site-wide.
 // Must match the list in firestore.rules (function isSiteAdmin).
 export const siteAdmins = ["kevin"];
+
+// Fixing something? Set this to true and everyone except site admins sees the
+// "Oops, chats were too heavy" screen. Set it back to false when you're done.
+export const maintenance = false;
